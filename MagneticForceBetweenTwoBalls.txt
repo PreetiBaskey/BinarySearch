@@ -1,0 +1,64 @@
+//approach - 1 - binary search on answer
+//time complexity - O(nlogn + nlog(range))
+//space complexity - O(1)
+class Solution {
+public:
+    // Helper function to check if we can place 'm' balls with at least 'mid' distance apart
+    bool isPossible(vector<int> &position, int m, int mid) {
+        int n = position.size();
+
+        // Place the first ball at the first available position
+        int prev = position[0];
+        int ballsCount = 1;
+
+        for(int i = 1; i < n; i++) {
+            int curr = position[i];
+
+            // If the gap between current and previous ball is >= mid, place a ball here
+            if(curr - prev >= mid) {
+                ballsCount++;
+                prev = curr; // Update the position of the last placed ball
+            }
+
+            // Optimization: If we've already placed all required balls, we can stop early
+            if(ballsCount == m) {
+                return true; 
+            }
+        }
+
+        // Return true if we managed to place 'm' balls, otherwise false
+        return ballsCount >= m;
+    }
+
+    int maxDistance(vector<int>& position, int m) {
+        int n = position.size();
+
+        // Sort positions to allow greedy placement and calculate distances accurately
+        sort(begin(position), end(position));
+
+        // Range for Binary Search:
+        // Minimum possible distance is 1
+        // Maximum possible distance is the difference between the last and first position
+        int left = 1;
+        int right = position[n - 1] - position[0];
+
+        int result = 0;
+        while(left <= right) {
+            // Calculate mid as the "candidate" for the maximum minimum distance
+            int mid = left + (right - left) / 2;
+
+            if(isPossible(position, m, mid)) {
+                // If it's possible to place balls with 'mid' distance, 
+                // record this as a potential result and try for a larger distance.
+                result = mid;
+                left = mid + 1;
+            }
+            else {
+                // If 'mid' is too large to place 'm' balls, we must reduce the distance.
+                right = mid - 1;
+            }
+        }
+
+        return result;
+    }
+};
