@@ -1,0 +1,49 @@
+//approach - 1 - binary search on answer
+//time complexity - O(nlogn + nlog(max(range)))
+//space complexity - O(1)
+class Solution {
+public:
+    // Helper: Can we make the maximum bag size 'mid' using 'maxOps' operations?
+    bool isPossible(vector<int> &nums, int maxOps, int mid) {
+        long long totalOpsRequired = 0;
+
+        for(int &num : nums) {
+            // How many times do we need to split this bag to ensure no part > mid?
+            // Formula: If bag has 9 balls and limit is 3, we need (9/3)-1 = 2 splits.
+            int opsForThisBag = num / mid;
+            if(num % mid == 0) {
+                opsForThisBag--; // If perfectly divisible, one less split is needed
+            }
+
+            totalOpsRequired += opsForThisBag;
+        }
+
+        // If total operations needed are within our budget, it's possible
+        return totalOpsRequired <= maxOps;
+    }
+
+    int minimumSize(vector<int>& nums, int maxOperations) {
+        // Binary Search on the 'Answer' (the possible maximum bag size)
+        // Range: The smallest possible size is 1, the largest is the max element in nums
+        int left = 1;
+        int right = *max_element(begin(nums), end(nums));
+        int result = right;
+
+        while(left <= right) {
+            int mid = left + (right - left) / 2;
+
+            // Goal: Minimize the maximum. 
+            // If it's possible to have a max size of 'mid', try even smaller (move left)
+            if(isPossible(nums, maxOperations, mid)) {
+                result = mid;      // Store current best answer
+                right = mid - 1;   // Try to find a smaller maximum
+            }
+            else {
+                // If it's impossible, we need to allow a larger bag size
+                left = mid + 1;
+            }
+        }
+
+        return result;
+    }
+};
